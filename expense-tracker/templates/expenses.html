@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>All Expenses</h2>
+    <a href="{{ url_for('new_expense') }}" class="btn btn-primary">+ Add Expense</a>
+</div>
+{% if expenses %}
+<table class="table table-hover bg-white">
+    <thead>
+        <tr><th>Date</th><th>Category</th><th>Description</th><th class="text-end">Amount</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for e in expenses %}
+        <tr>
+            <td>{{ e.expense_date }}</td>
+            <td><span class="badge bg-secondary">{{ e.category }}</span></td>
+            <td>{{ e.description or "—" }}</td>
+            <td class="text-end">${{ "%.2f"|format(e.amount) }}</td>
+            <td class="text-end">
+                <a href="{{ url_for('edit_expense', expense_id=e.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                <form method="POST" action="{{ url_for('delete_expense', expense_id=e.id) }}" class="d-inline"
+                      onsubmit="return confirm('Delete this expense?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="text-muted">No expenses yet. <a href="{{ url_for('new_expense') }}">Add your first one</a>.</p>
+{% endif %}
+{% endblock %}

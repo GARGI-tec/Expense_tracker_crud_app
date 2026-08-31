@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">Dashboard</h2>
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h6 class="text-muted">Total Spent</h6>
+                <h2 class="fw-bold">${{ "%.2f"|format(total) }}</h2>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-muted mb-3">Recent Expenses</h6>
+                {% if expenses %}
+                <ul class="list-group list-group-flush">
+                    {% for e in expenses %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ e.category }}<br><small class="text-muted">{{ e.expense_date }}</small></span>
+                        <span>${{ "%.2f"|format(e.amount) }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">No expenses yet. <a href="{{ url_for('new_expense') }}">Add your first one</a>.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-muted mb-3">Spending by Category</h6>
+                {% if categories %}
+                <div style="position: relative; height: 300px;">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                {% else %}
+                <p class="text-muted">Add expenses to see a breakdown here.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if categories %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ categories|tojson }},
+        datasets: [{
+            data: {{ category_totals|tojson }},
+            backgroundColor: ['#4f46e5', '#059669', '#d97706', '#dc2626', '#0891b2', '#7c3aed', '#64748b']
+        }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+});
+</script>
+{% endif %}
+{% endblock %}
